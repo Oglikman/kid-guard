@@ -35,7 +35,9 @@ def write_files(ext_id: str) -> Path:
     """Writes the launcher .bat (absolute Python path) and the host manifest JSON, returning the manifest path."""
     HOST_DIR.mkdir(exist_ok=True)
     bat = HOST_DIR / "kidguard_host.bat"
-    bat.write_text(f'@echo off\r\n"{sys.executable}" "{HERE / "native_host.py"}"\r\n')
+    python, script = (str(p).replace("%", "%%") for p in (sys.executable, HERE / "native_host.py"))   # a lone % is special in .bat files
+    # chcp 65001 makes cmd read the following lines as UTF-8; its message is hidden because stdout carries the browser protocol.
+    bat.write_bytes(f'@echo off\r\nchcp 65001 >nul\r\n"{python}" "{script}"\r\n'.encode("utf-8"))
     manifest = HOST_DIR / f"{config.HOST_NAME}.json"
     manifest.write_text(json.dumps(build_host_manifest(bat, ext_id), indent=2))
     return manifest

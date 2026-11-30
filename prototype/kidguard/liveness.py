@@ -11,6 +11,7 @@ from pathlib import Path
 import numpy as np
 
 from . import config
+from .engine import model_bytes
 
 MODEL_SPECS = (("MiniFASNetV2.onnx", 2.7), ("MiniFASNetV1SE.onnx", 4.0))   # (file, crop scale)
 INPUT_SIZE = 80
@@ -62,7 +63,7 @@ class LivenessModel:
             path = Path(models_dir) / fname
             if not path.exists():
                 raise FileNotFoundError(f"{fname} missing; run: py fetch_models.py")
-            self.nets.append((cv2.dnn.readNetFromONNX(str(path)), scale))
+            self.nets.append((cv2.dnn.readNetFromONNX(model_bytes(path)), scale))
 
     def score(self, frame, face_row) -> dict:
         """Returns {'fused': mean real probability, 'per_model': [..]} for one detected face (YuNet row: x, y, w, h, ...)."""

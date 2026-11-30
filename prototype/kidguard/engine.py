@@ -31,6 +31,11 @@ def best_match(embedding, templates: dict, threshold: float):
     return (name, role, score) if score >= threshold else (None, None, score)
 
 
+def model_bytes(path) -> np.ndarray:
+    """Reads a model file with Python, because OpenCV cannot open paths with non-English letters on Windows."""
+    return np.frombuffer(path.read_bytes(), np.uint8)
+
+
 class FaceEngine:
     """Wraps the YuNet detector and SFace recognizer behind a small interface."""
 
@@ -41,8 +46,10 @@ class FaceEngine:
         for m in (config.DETECTOR_MODEL, config.RECOGNIZER_MODEL):
             if not m.exists():
                 raise FileNotFoundError(f"{m.name} missing; run: py fetch_models.py")
-        self.detector = cv2.FaceDetectorYN.create(str(config.DETECTOR_MODEL), "", (320, 320), config.DETECT_SCORE, 0.3, 5000)
-        self.recognizer = cv2.FaceRecognizerSF.create(str(config.RECOGNIZER_MODEL), "")
+        no_config = np.empty(0, np.uint8)
+        self.detector = cv2.FaceDetectorYN.create("onnx", model_bytes(config.DETECTOR_MODEL), no_config, (320, 320),
+                                                  config.DETECT_SCORE, 0.3, 5000)
+        self.recognizer = cv2.FaceRecognizerSF.create("onnx", model_bytes(config.RECOGNIZER_MODEL), no_config)
 
     def detect(self, frame) -> list:
         """Returns the detected face rows (box, landmarks, score) for a BGR frame, or an empty list."""
