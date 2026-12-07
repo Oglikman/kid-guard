@@ -1,10 +1,10 @@
 """Tests for how run.label_frame combines identity and liveness (PRD F13), using stand-ins for the camera and models."""
 import numpy as np
 
-from kidguard.liveness import SmootherBank
+from kingate.liveness import SmootherBank
 from run import label_frame
 
-TEMPLATES = {"Oran": {"role": "adult", "embeddings": [[1.0, 0.0]]}, "Sam": {"role": "child", "embeddings": [[0.0, 1.0]]}}
+TEMPLATES = {"Parent": {"role": "adult", "embeddings": [[1.0, 0.0]]}, "Sam": {"role": "child", "embeddings": [[0.0, 1.0]]}}
 
 
 class FakeEngine:
@@ -85,3 +85,10 @@ def test_results_carry_live_score_for_overlay():
     assert res[0][3] == 0.9
     _, res = label_frame(FakeEngine([0, 1]), None, TEMPLATES, 0.5, FakeLiveness(0.9), SmootherBank(0.5))
     assert res[0][3] is None
+
+
+def test_header_names_the_recognised_adult():
+    """The camera header shows the adult's name, and the plain label for any other state."""
+    from run import header_text
+    assert header_text("adult", "normal", [("Sam", "adult", 0.8, 0.9)]) == "Sam (ADULT) -> NORMAL profile"
+    assert header_text("unknown", "strict", [(None, None, 0.1, None)]) == "UNKNOWN -> STRICT profile"

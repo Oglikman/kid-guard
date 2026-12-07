@@ -12,7 +12,7 @@ from face_engine import FaceEngine
 from store import load_templates, save_templates
 
 CONSENT_TEXT = """
-KidGuard face enrollment
+KinGate face enrollment
 ------------------------
 This will turn on the webcam and save a numeric template of the face you enroll.
  - No photos or video are saved. Only a list of numbers, encrypted for this Windows account.
@@ -46,7 +46,7 @@ def capture_embeddings(engine: FaceEngine, samples: int) -> list:
             cv2.putText(frame, "CAMERA ON", (10, 25), cv2.FONT_HERSHEY_SIMPLEX, 0.7, (0, 0, 255), 2)
             cv2.putText(frame, f"samples {len(got)}/{samples}  (look at camera, turn head slightly; q=cancel)",
                         (10, 55), cv2.FONT_HERSHEY_SIMPLEX, 0.5, (0, 255, 0), 1)
-            cv2.imshow("KidGuard enroll", frame)
+            cv2.imshow("KinGate enroll", frame)
             if cv2.waitKey(1) & 0xFF == ord("q"):
                 break
     finally:

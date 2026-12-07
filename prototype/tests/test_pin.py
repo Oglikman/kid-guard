@@ -2,9 +2,9 @@
 import pytest
 
 import set_pin
-from kidguard import config, pin
-from kidguard.challenge import ChallengeBank, HeadTurnChallenge
-from kidguard.pin import PinEntry, PinGate
+from kingate import config, pin
+from kingate.challenge import ChallengeBank, HeadTurnChallenge
+from kingate.pin import PinEntry, PinGate
 
 PIN, BAD = "482913", "000000"
 ONE_TURN = [0.0, 0.4, 0.4, 0.4]
@@ -125,7 +125,7 @@ def test_restart_before_first_turn_is_free(gate, env):
 def test_leaving_view_mid_attempt_requires_pin(gate):
     """Taking the face away after a side is shown cannot be used to drop a bad attempt."""
     bank = ChallengeBank(LEFT, gate)
-    bank.update("Oran", 0.0, 0.0)
+    bank.update("Parent", 0.0, 0.0)
     bank.keep_only([], 0.1 + config.CHALLENGE_GRACE_S)
     assert gate.status() == "pin"
 

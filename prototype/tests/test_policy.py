@@ -1,5 +1,5 @@
 """Unit tests for the fail-safe policy (PRD F3, F4, F5)."""
-from kidguard.policy import StableLabel, classify, profile_for
+from kingate.policy import StableLabel, classify, profile_for
 
 
 def test_no_face_is_none():

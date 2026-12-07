@@ -3,13 +3,13 @@ import argparse
 import sys
 from datetime import datetime
 
-from kidguard.blocklist import load_blocklist
-from kidguard.decision import decide_for_label, load_policy
+from kingate.blocklist import load_blocklist
+from kingate.decision import decide_for_label, load_policy
 
 
 def main() -> int:
     """Parses a URL and label, runs the policy engine and prints the decision."""
-    ap = argparse.ArgumentParser(description="Test the KidGuard policy engine")
+    ap = argparse.ArgumentParser(description="Test the KinGate policy engine")
     ap.add_argument("url")
     ap.add_argument("--label", choices=["adult", "child", "unknown", "none"], default="unknown")
     ap.add_argument("--time", help="HH:MM to simulate (default: now)")

@@ -3,10 +3,10 @@ import { safeRetryUrl, autoRetryTarget } from "./logic.js";
 
 /** Returns a plain-language explanation of who the system thinks is at the computer. */
 function whyText(label, state) {
-  if (state === "offline") return "KidGuard's companion app isn't running, so browsing is blocked for safety.";
+  if (state === "offline") return "KinGate's companion app isn't running, so browsing is blocked for safety.";
   if (label === "child") return "A child profile is active, so this kind of site is blocked.";
   if (label === "adult") return "This site is blocked by a rule set by a parent.";
-  return "KidGuard couldn't confirm that an adult is at the computer, so strict rules apply.";
+  return "KinGate couldn't confirm that an adult is at the computer, so strict rules apply.";
 }
 
 /** Reads the query parameters and renders the page, wiring up the retry button when a safe URL is available. */

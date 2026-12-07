@@ -3,7 +3,7 @@ import argparse
 import sys
 import time
 
-from kidguard.state import VALID_LABELS, write_state
+from kingate.state import VALID_LABELS, write_state
 
 
 def main() -> int:

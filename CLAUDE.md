@@ -1,6 +1,6 @@
-# KidGuard: project instructions for Claude Code
+# KinGate: project instructions for Claude Code
 
-Owner: Oran. Keep answers short and direct. Cite sources for any external facts. Be honest about what is verified and what is not.
+Owner: project owner. Keep answers short and direct. Cite sources for any external facts. Be honest about what is verified and what is not.
 
 ## Standing rules (from the owner)
 - **Every new function gets a one-sentence description** of what it does (docstring or comment), in every language.
@@ -11,7 +11,7 @@ Owner: Oran. Keep answers short and direct. Cite sources for any external facts.
 - Verify that things actually run before saying they work. Report failures and unmeasured claims plainly.
 
 ## What this is
-KidGuard identifies who is at the computer (webcam, on-device) and applies strict browsing rules in Chrome/Edge unless a live, enrolled adult is present.
+KinGate identifies who is at the computer (webcam, on-device) and applies strict browsing rules in Chrome/Edge unless a live, enrolled adult is present.
 Read `PRD.md` first (requirements, status, risks), then `SPEC.md`, `prompt.md`, `prototype/README.md`, `extension/README.md`.
 
 ## Layout

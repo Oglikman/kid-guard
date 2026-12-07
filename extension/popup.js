@@ -26,7 +26,7 @@ async function render() {
   if (!connected) warn("Companion app unreachable: browsing is blocked for safety. " + ((s && s.lastError) || ""));
   else if (status && status.state !== "ok") warn(`Camera state: ${status.state}. Treated as nobody present (strict).`);
   chrome.extension.isAllowedIncognitoAccess((allowed) => {
-    if (!allowed) warn("Not enabled in Incognito: children can bypass KidGuard there. Enable it on chrome://extensions.");
+    if (!allowed) warn("Not enabled in Incognito: children can bypass KinGate there. Enable it on chrome://extensions.");
   });
 }
 

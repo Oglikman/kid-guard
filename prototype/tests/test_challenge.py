@@ -2,8 +2,8 @@
 import numpy as np
 import pytest
 
-from kidguard import config
-from kidguard.challenge import ChallengeBank, HeadTurnChallenge, LockedChallenge, prompt_text, turn_progress, yaw_ratio
+from kingate import config
+from kingate.challenge import ChallengeBank, HeadTurnChallenge, LockedChallenge, prompt_text, turn_progress, yaw_ratio
 
 
 def landmarks(yaw: float) -> list:
@@ -190,24 +190,24 @@ def test_bank_grace_period_keeps_pass_for_short_gaps_only():
     """A short gap in detection keeps the pass; a gap longer than the grace period drops it."""
     bank, t = ChallengeBank(LEFT), 0.0
     for y in PASS:
-        bank.update("Oran", y, t)
+        bank.update("Parent", y, t)
         t += 0.1
     bank.keep_only([], t + 1.0)
-    assert bank.update("Oran", 0.5, t + 1.1) is True
+    assert bank.update("Parent", 0.5, t + 1.1) is True
     later = t + 1.2 + config.CHALLENGE_GRACE_S + 0.5
     bank.keep_only([], later)
-    assert bank.update("Oran", 0.5, later + 0.1) is False
+    assert bank.update("Parent", 0.5, later + 0.1) is False
 
 
 def test_bank_fails_an_attempt_when_another_face_replaces_the_adult():
     """Several frames in a row showing only another face fail an attempt that is under way."""
     bank = ChallengeBank(LEFT)
-    bank.update("Oran", 0.0, 0.0)
+    bank.update("Parent", 0.0, 0.0)
     for i in range(config.CHALLENGE_FRAMES - 1):
         bank.keep_only([], 0.1 * (i + 1), face_in_view=True)
-    assert bank.prompts(0.3)["Oran"]["state"] == "prompting"
+    assert bank.prompts(0.3)["Parent"]["state"] == "prompting"
     bank.keep_only([], 0.4, face_in_view=True)
-    assert bank.prompts(0.4)["Oran"]["fail_reason"] == "other_face"
+    assert bank.prompts(0.4)["Parent"]["fail_reason"] == "other_face"
 
 
 def test_bank_release_all_and_people_are_independent():
@@ -223,7 +223,7 @@ def test_bank_release_all_and_people_are_independent():
 def test_locked_challenge_never_passes_or_starts_an_attempt():
     """The no-window stand-in refuses everyone and creates no attempt that could fail."""
     bank = LockedChallenge()
-    assert not any(bank.update("Oran", y, 0.0) for y in PASS) and bank.prompts() == {}
+    assert not any(bank.update("Parent", y, 0.0) for y in PASS) and bank.prompts() == {}
 
 
 def test_prompt_text_covers_each_state():

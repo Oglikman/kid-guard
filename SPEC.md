@@ -1,4 +1,4 @@
-# KidGuard (working name) — v1 Spec
+# KinGate (working name) — v1 Spec
 
 Webcam-aware child-protection app: detects WHO is at the computer and applies the matching browsing rules.
 
@@ -12,7 +12,7 @@ Webcam-aware child-protection app: detects WHO is at the computer and applies th
 | 5 | Business model | Not decided yet |
 
 ## Differentiator
-Existing filters lock a device or profile. KidGuard switches rules based on the person actually present, so a child on a parent's unlocked laptop is still protected.
+Existing filters lock a device or profile. KinGate switches rules based on the person actually present, so a child on a parent's unlocked laptop is still protected.
 
 ## Pipeline
 1. **Presence** — webcam frame, processed locally, never uploaded.
@@ -38,11 +38,14 @@ Existing filters lock a device or profile. KidGuard switches rules based on the 
 - Parent dashboard: logs, alerts, PIN.
 - Out of v1: mobile, age estimation of unknown faces, image classification, pricing.
 
+## Installer (added 2026-11-30, not built)
+Windows installer plus on-screen setup wizard for non-technical parents; parent PIN required before adding or changing people. Intended as a public download, but only after the release gates (PRD section 4). Unsigned for now. The extension is loaded manually from GitHub's files for now; Chrome Web Store later. A subtle, optional update notice appears when Chrome opens (F22). English only. Notice: F23. KinGate does not start with Windows; it runs only while Chrome is in use (F19; proposed design, not built: the host starts one camera app, which stops when no host is alive; see PRD "Everyday running design"). Details: PRD F16-F21.
+
 ## Privacy and legal (must resolve before launch)
 - Faces are biometric data: GDPR / Israeli privacy law, BIPA, COPPA, app-store rules.
 - On-device processing only; no image upload; encrypted templates; delete on request.
 - Explicit parental consent; visible camera-active indicator.
-- Get a privacy-law review before any release.
+- Privacy-law review deferred by the owner (2026-11-30) while experimental; show the work-in-progress and privacy notice (PRD F23) and revisit before a finished or wider release.
 
 ## Known bypasses to design against
 Another browser, incognito, VPN, DoH, covering the camera, photo spoofing, uninstalling the extension.

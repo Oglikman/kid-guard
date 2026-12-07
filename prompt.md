@@ -1,6 +1,6 @@
-# KidGuard — Build Prompt
+# KinGate — Build Prompt
 
-You are building **KidGuard (working name)**, a Windows child-protection app that uses the webcam to detect who is at the computer and applies matching browsing rules in Chrome/Edge. Read `SPEC.md` in this folder first; it is the source of truth for decisions.
+You are building **KinGate (working name)**, a Windows child-protection app that uses the webcam to detect who is at the computer and applies matching browsing rules in Chrome/Edge. Read `SPEC.md` in this folder first; it is the source of truth for decisions.
 
 ## Goal
 Protect underage children from 18+ sites and other harmful content, even when they use a parent's unlocked computer, by switching filter rules based on the person actually present.
@@ -34,6 +34,8 @@ Protect underage children from 18+ sites and other harmful content, even when th
 3. Chrome/Edge extension + native messaging to the companion app.
 4. Parent dashboard (logs, alerts, PIN).
 5. Tamper protection and DNS-level enforcement for other browsers.
+
+**Installer (PRD milestone 8, F16-F23):** installer plus setup wizard for non-technical parents; PIN before any enrollment or role change. Do not start with Windows: run only while Chrome is in use (F19; follow the PRD "Everyday running design", still proposed until the owner confirms its open points). Approved: PyInstaller, Inno Setup, Tkinter, model download at install, and a subtle optional update notice when Chrome opens (never forced). English only. Show the work-in-progress and privacy notice (F23). Do not publish the installer or send it to anyone until the PRD release gates are met.
 
 ## Known bypasses to design against
 Other browsers, incognito, VPN, encrypted DNS (DoH), covering the camera, photo spoofing, uninstalling the extension. For each, state what v1 covers and what it does not.

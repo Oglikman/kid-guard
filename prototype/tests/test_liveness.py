@@ -2,10 +2,10 @@
 import numpy as np
 import pytest
 
-from kidguard import config
-from kidguard.liveness import (INPUT_SIZE, LivenessModel, LivenessSmoother, SmootherBank, crop_face, preprocess,
+from kingate import config
+from kingate.liveness import (INPUT_SIZE, LivenessModel, LivenessSmoother, SmootherBank, crop_face, preprocess,
                                real_probability, softmax)
-from kidguard.metrics import liveness_summary, suggest_liveness_threshold
+from kingate.metrics import liveness_summary, suggest_liveness_threshold
 
 
 def test_softmax_sums_to_one_and_is_stable_for_large_logits():
@@ -75,10 +75,10 @@ def test_bank_forgets_people_who_left_view():
     """A person who leaves view must re-prove liveness from scratch when they return."""
     b = SmootherBank(0.5)
     for _ in range(4):
-        b.update("Oran", 0.95)
-    assert b.update("Oran", 0.95) is True
+        b.update("Parent", 0.95)
+    assert b.update("Parent", 0.95) is True
     b.keep_only([])
-    assert b.update("Oran", 0.95) is False
+    assert b.update("Parent", 0.95) is False
 
 
 def test_liveness_summary_rates():

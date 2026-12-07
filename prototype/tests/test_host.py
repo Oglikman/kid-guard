@@ -6,10 +6,10 @@ from datetime import datetime
 
 import pytest
 
-from kidguard.blocklist import Blocklist
-from kidguard.decision import Policy, save_policy
-from kidguard.host import HostContext, handle, read_message, serve, write_message
-from kidguard.state import write_state
+from kingate.blocklist import Blocklist
+from kingate.decision import Policy, save_policy
+from kingate.host import HostContext, handle, read_message, serve, write_message
+from kingate.state import write_state
 from install_host import build_host_manifest, extension_id_from_key
 
 NOON = datetime(2026, 11, 2, 12, 0)

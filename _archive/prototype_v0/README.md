@@ -1,4 +1,4 @@
-# KidGuard face-match prototype (step 1)
+# KinGate face-match prototype (step 1)
 
 Local webcam -> detect face -> match against enrolled family members -> adult / child / unknown / none -> normal or strict profile.
 Uses OpenCV YuNet (detect) + SFace (recognise). Everything runs on this PC; frames are never saved or uploaded.
@@ -8,7 +8,7 @@ Uses OpenCV YuNet (detect) + SFace (recognise). Everything runs on this PC; fram
 py -m pip install -r requirements.txt
 py fetch_models.py                 # downloads + hash-checks the two ONNX models
 py -m pytest -q                    # unit tests, no camera needed
-py enroll.py Oran adult            # consent prompt, then ~8 samples; press q to cancel
+py enroll.py Parent adult            # consent prompt, then ~8 samples; press q to cancel
 py enroll.py Sam child
 py run.py                          # live window; q to quit
 py benchmark.py --frames 60        # latency + score stats

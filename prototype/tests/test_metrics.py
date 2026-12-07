@@ -1,6 +1,6 @@
 """Unit tests for accuracy metrics, threshold suggestion and settings persistence."""
-from kidguard import config
-from kidguard.metrics import percentile, predicted_role, suggest_threshold, summarize
+from kingate import config
+from kingate.metrics import percentile, predicted_role, suggest_threshold, summarize
 
 
 def rec(kind, score, who=None, exp_role=None, name=None, role=None):

@@ -1,4 +1,4 @@
-# Setting up KidGuard on another PC
+# Setting up KinGate on another PC
 
 Written 2026-11-02. Everything below assumes Windows 10/11 and PowerShell.
 
@@ -50,8 +50,9 @@ The project's own `CLAUDE.md` already carries the standing rules, so it works ev
 ## 7. Run it
 ```
 cd <path>\kid-guard\prototype
-py enroll.py Oran adult                  # consent prompt, then 8 samples
-py evaluate.py collect --kind genuine --who Oran --note "normal light"
+py set_pin.py                              # the parent creates the 6-digit PIN first
+py enroll.py Parent adult                  # consent prompt, parent PIN, then 8 samples
+py evaluate.py collect --kind genuine --who Parent --note "normal light"
 py evaluate.py collect --kind impostor   # someone NOT enrolled in front of the camera
 py evaluate.py report                    # then: py evaluate.py report --apply  (after reading it)
 py install_host.py --dry-run             # see what changes, then:  py install_host.py

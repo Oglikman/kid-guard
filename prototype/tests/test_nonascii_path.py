@@ -7,9 +7,9 @@ import numpy as np
 import pytest
 
 import install_host
-from kidguard import config
-from kidguard.engine import FaceEngine
-from kidguard.liveness import MODEL_SPECS, LivenessModel
+from kingate import config
+from kingate.engine import FaceEngine
+from kingate.liveness import MODEL_SPECS, LivenessModel
 
 ODD_NAME = "תיקייה é 100% & (x)"
 FACE_MODELS = [config.DETECTOR_MODEL, config.RECOGNIZER_MODEL]
@@ -62,5 +62,5 @@ def test_host_launcher_runs_from_non_english_folder(tmp_path, monkeypatch):
     monkeypatch.setattr(install_host, "HERE", here)
     monkeypatch.setattr(install_host, "HOST_DIR", here / "native_host_files")
     install_host.write_files("a" * 32)
-    done = subprocess.run(["cmd", "/d", "/c", ".\\kidguard_host.bat"], cwd=here / "native_host_files", capture_output=True, timeout=30)
+    done = subprocess.run(["cmd", "/d", "/c", ".\\kingate_host.bat"], cwd=here / "native_host_files", capture_output=True, timeout=30)
     assert (done.returncode, done.stdout) == (0, b"HOST-OK"), done.stderr.decode("utf-8", "replace")

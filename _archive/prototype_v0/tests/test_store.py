@@ -8,7 +8,7 @@ from store import dpapi_decrypt, dpapi_encrypt, load_templates, save_templates  
 
 def test_dpapi_round_trip():
     """Encrypting then decrypting returns the original bytes, and ciphertext differs from plaintext."""
-    data = b"hello kidguard"
+    data = b"hello kingate"
     enc = dpapi_encrypt(data)
     assert enc != data and dpapi_decrypt(enc) == data
 

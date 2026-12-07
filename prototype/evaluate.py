@@ -9,13 +9,13 @@ import time
 import cv2
 import numpy as np
 
-from kidguard import config
-from kidguard.camera import draw_camera_indicator, open_camera
-from kidguard.challenge import HeadTurnChallenge, prompt_text, turn_progress, yaw_ratio
-from kidguard.engine import FaceEngine, top_match
-from kidguard.liveness import LivenessModel
-from kidguard.metrics import liveness_summary, percentile, suggest_liveness_threshold, suggest_threshold, summarize
-from kidguard.store import load_templates
+from kingate import config
+from kingate.camera import draw_camera_indicator, open_camera
+from kingate.challenge import HeadTurnChallenge, prompt_text, turn_progress, yaw_ratio
+from kingate.engine import FaceEngine, top_match
+from kingate.liveness import LivenessModel
+from kingate.metrics import liveness_summary, percentile, suggest_liveness_threshold, suggest_threshold, summarize
+from kingate.store import load_templates
 
 
 def load_records() -> list:
@@ -55,7 +55,7 @@ def cmd_collect(args) -> int:
                 no_face += 1
             draw_camera_indicator(frame)
             cv2.putText(frame, f"{args.kind}: {len(new) + no_face}/{args.frames}", (10, 56), cv2.FONT_HERSHEY_SIMPLEX, 0.6, (0, 255, 0), 2)
-            cv2.imshow("KidGuard evaluate", frame)
+            cv2.imshow("KinGate evaluate", frame)
             if cv2.waitKey(1) & 0xFF == ord("q"):
                 break
     finally:
@@ -162,7 +162,7 @@ def cmd_lcollect(args) -> int:
                 no_face += 1
             draw_camera_indicator(frame)
             cv2.putText(frame, f"{args.kind}: {len(new) + no_face}/{args.frames}", (10, 56), cv2.FONT_HERSHEY_SIMPLEX, 0.6, (0, 255, 0), 2)
-            cv2.imshow("KidGuard liveness", frame)
+            cv2.imshow("KinGate liveness", frame)
             if cv2.waitKey(1) & 0xFF == ord("q"):
                 break
     finally:
@@ -245,7 +245,7 @@ def run_one_challenge_attempt(engine, cap, templates, who, threshold, label: str
         if ok:
             draw_camera_indicator(frame)
             cv2.putText(frame, f"{label}  {prompt_text(ch.prompt(now))}", (10, 56), cv2.FONT_HERSHEY_SIMPLEX, 0.6, (0, 255, 255), 2)
-            cv2.imshow("KidGuard challenge", frame)
+            cv2.imshow("KinGate challenge", frame)
         if cv2.waitKey(1) & 0xFF == ord("q"):
             raise KeyboardInterrupt
         if passed or ch.state == "failed":
@@ -272,7 +272,7 @@ def cmd_ccollect(args) -> int:
                 if ok:
                     cv2.putText(frame, f"attempt {i + 1}/{args.attempts} starts in {max(0, end - time.monotonic()):.0f}s", (10, 56),
                                 cv2.FONT_HERSHEY_SIMPLEX, 0.6, (0, 255, 0), 2)
-                    cv2.imshow("KidGuard challenge", frame)
+                    cv2.imshow("KinGate challenge", frame)
                 if cv2.waitKey(1) & 0xFF == ord("q"):
                     raise KeyboardInterrupt
             rec = run_one_challenge_attempt(engine, cap, templates, args.who, threshold, f"{i + 1}/{args.attempts}")
@@ -319,7 +319,7 @@ def cmd_creport(args) -> int:
 
 def main() -> int:
     """Parses the sub-command (collect, report, latency, lcollect, lreport, ccollect or creport) and runs it."""
-    ap = argparse.ArgumentParser(description="KidGuard evaluation")
+    ap = argparse.ArgumentParser(description="KinGate evaluation")
     sub = ap.add_subparsers(dest="cmd", required=True)
     c = sub.add_parser("collect", help="capture scored frames")
     c.add_argument("--kind", choices=["genuine", "impostor"], required=True)

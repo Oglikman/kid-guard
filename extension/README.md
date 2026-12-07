@@ -1,7 +1,7 @@
-# KidGuard browser extension (PRD milestone 4: F6, F7)
+# KinGate browser extension (PRD milestone 4: F6, F7)
 
 Chrome/Edge (Manifest V3) extension. For every top-level navigation it asks the local companion app
-(native messaging host `com.kidguard.host`, Python) for allow/block and redirects blocked pages to `blocked.html`.
+(native messaging host `com.kingate.host`, Python) for allow/block and redirects blocked pages to `blocked.html`.
 
 ```
 camera loop (run.py) --writes--> state.json --read by--> native_host.py <--native messaging--> extension
@@ -10,14 +10,14 @@ camera loop (run.py) --writes--> state.json --read by--> native_host.py <--nativ
 ```
 
 ## Install (Windows, current user only)
-1. `cd C:\Users\oran\cluade\projects\kid-guard\prototype`
+1. `cd <your folder>\kid-guard\prototype`
 2. `py install_host.py --dry-run` to see exactly what will change, then `py install_host.py`.
    It writes two registry keys under HKCU (Chrome and Edge) and two files in `prototype\native_host_files\`.
    Undo with `py install_host.py --uninstall`.
 3. Restart the browser. Open `chrome://extensions` (or `edge://extensions`), turn on **Developer mode**,
    **Load unpacked**, choose `kid-guard\extension`. The ID must be `cndbaefonacneegmndgbjaablgjjdmkj`
    (it is fixed by the `key` in manifest.json; if it differs, run `py install_host.py --extension-id <ID>`).
-4. Open the extension's **Details** and turn on **Allow in Incognito**, otherwise incognito windows bypass KidGuard.
+4. Open the extension's **Details** and turn on **Allow in Incognito**, otherwise incognito windows bypass KinGate.
 
 ## Try it without the camera
 ```
@@ -35,6 +35,7 @@ With the camera: `py run.py` publishes the real label.
   Expected delay: camera heartbeat (1 s) + poll (2 s), so about 3-4 s. Observed once by hand (simulated label): about 3 s.
 - Blocked pages re-check their original address every 2 s and go back to it automatically as soon as the companion app says allow
   (observed with the real camera: 2-3 s after the person was recognised again). They never move on while the answer is block.
+- Setup check: with each status poll the extension says whether it is allowed in Incognito; the host saves only that and the time (`prototype/browser_seen.json`).
 - Debug log: the host appends one line per request to `prototype/host.log` (label, state, decision; never the URL).
 - Toolbar badge: green OK = normal profile, red S = strict, grey ! = companion app offline.
 

@@ -1,9 +1,9 @@
-// Pure helper functions for the KidGuard extension (no browser APIs, so they can be unit-tested with Node).
+// Pure helper functions for the KinGate extension (no browser APIs, so they can be unit-tested with Node).
 
 // When the companion app cannot be reached: true = block everything (PRD fail-safe), false = allow (development only).
 export const FAIL_CLOSED = true;
 
-/** Returns true for browser-internal and extension pages, which KidGuard never checks so the browser stays usable. */
+/** Returns true for browser-internal and extension pages, which KinGate never checks so the browser stays usable. */
 export function isInternalUrl(url) {
   return /^(chrome|edge|about|devtools|chrome-[a-z-]+|edge-[a-z-]+):/i.test(url || "");
 }
@@ -17,7 +17,7 @@ export function shouldCheck(url) {
 export function failClosedDecision(why, failClosed = FAIL_CLOSED) {
   return failClosed
     ? { type: "decision", action: "block", profile: "strict", label: "none", state: "offline", category: null, host: null,
-        reason: `KidGuard could not reach its companion app (${why}), so it is blocking for safety` }
+        reason: `KinGate could not reach its companion app (${why}), so it is blocking for safety` }
     : { type: "decision", action: "allow", profile: "strict", label: "none", state: "offline", category: null, host: null,
         reason: `companion app unreachable (${why}); fail-open is enabled (development only)` };
 }

@@ -1,7 +1,7 @@
 # Design: active liveness challenge (head turn)
 
 Status: DRAFT for owner approval. No code written. Not yet reflected in PRD.md (see "PRD changes needed").
-Date: 2026-11-23 · Owner: Oran
+Date: 2026-11-23 · Owner: project owner
 
 ## 1. Why
 
@@ -34,11 +34,11 @@ The numbers (0.10, 0.25, 6 s, 1 and 3 frames) are starting guesses; they are tun
 
 ## 4. Where it fits in the code
 
-- `kidguard/challenge.py` (new): yaw proxy, challenge state machine (`idle -> prompting -> passed / failed`), cooldown and lockout. Pure functions plus one small class, unit-testable with synthetic landmark sequences, no camera needed.
-- `kidguard/liveness.py`: unchanged. `SmootherBank` stays as the first gate.
+- `kingate/challenge.py` (new): yaw proxy, challenge state machine (`idle -> prompting -> passed / failed`), cooldown and lockout. Pure functions plus one small class, unit-testable with synthetic landmark sequences, no camera needed.
+- `kingate/liveness.py`: unchanged. `SmootherBank` stays as the first gate.
 - `run.py` `label_frame`: an adult who has not passed the challenge counts as unknown (same pattern as the existing "not live" rule). Passes `face_row[4:14]` landmarks to the challenge object.
-- `kidguard/config.py`: new constants (`CHALLENGE_TIMEOUT_S`, `YAW_NEUTRAL`, `YAW_TURN`, `CHALLENGE_FRAMES`, cooldown, lockout) and a `--no-challenge` development flag mirroring `--no-liveness`.
-- `kidguard/state.py` / `state.json`: add `challenge: {"state": ..., "direction": ...}` so other components can show the prompt. Old readers ignore it.
+- `kingate/config.py`: new constants (`CHALLENGE_TIMEOUT_S`, `YAW_NEUTRAL`, `YAW_TURN`, `CHALLENGE_FRAMES`, cooldown, lockout) and a `--no-challenge` development flag mirroring `--no-liveness`.
+- `kingate/state.py` / `state.json`: add `challenge: {"state": ..., "direction": ...}` so other components can show the prompt. Old readers ignore it.
 - `evaluate.py`: new `ccollect` / `creport` commands (see section 6). Scores only, no images.
 - Every new function gets a one-sentence description (standing rule).
 
@@ -97,8 +97,8 @@ Flow:
 6. This replaces the earlier 3-failures-in-60-s challenge lockout and 5 s cooldown, since each retry now needs the PIN.
 
 Code plan:
-- `kidguard/challenge.py`: multi-step state machine and wrong-way rule.
-- `kidguard/pin.py` (new): set and verify PIN (`hashlib.scrypt`, random salt), lockout and "PIN required" state. Standard library only.
+- `kingate/challenge.py`: multi-step state machine and wrong-way rule.
+- `kingate/pin.py` (new): set and verify PIN (`hashlib.scrypt`, random salt), lockout and "PIN required" state. Standard library only.
 - `set_pin.py` (new): parent sets the PIN. Changing it needs the old PIN.
 - `run.py`: PIN entry in the camera window with hidden digits. Headless runs cannot unlock.
 - `evaluate.py ccollect`: uses the 3-step challenge and records each requested side and the failure reason.

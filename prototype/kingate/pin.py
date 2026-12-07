@@ -39,9 +39,11 @@ class PinGate:
     """Decides whether a new challenge attempt may start, and keeps that decision across restarts."""
 
     def __init__(self, path: Path = config.SECURITY_PATH, encrypt=dpapi_encrypt, decrypt=dpapi_decrypt,
-                 clock=time.monotonic, wall=time.time) -> None:
+                 clock=time.monotonic, wall=time.time, faces_path: Path | None = None) -> None:
         """Loads the saved record; the cipher and clocks are replaceable so tests need neither Windows encryption nor waiting."""
         self.path, self.encrypt, self.decrypt, self.clock, self.wall = Path(path), encrypt, decrypt, clock, wall
+        # the face file kept beside the PIN file: a first PIN may not be created while it exists (PRD F18)
+        self.faces_path = Path(faces_path) if faces_path else self.path.with_name(config.TEMPLATES_PATH.name)
         self.record = None              # None until a PIN is set
         self.broken = False             # True if the file cannot be trusted or written: everything stays strict
         self.failed = False             # an attempt failed and has not yet been cleared by PIN + pass
@@ -52,13 +54,20 @@ class PinGate:
 
     def _load(self) -> None:
         """Reads the saved record; a missing file means no PIN, and any other problem marks the gate as broken."""
-        try:
-            raw = self.path.read_bytes()
-        except FileNotFoundError:
-            return
-        except OSError:
-            self.broken = True
-            return
+        for tries in range(10):
+            try:
+                raw = self.path.read_bytes()
+                break
+            except FileNotFoundError:
+                return
+            except PermissionError:     # Windows can briefly deny a read while another program is replacing the file
+                if tries == 9:
+                    self.broken = True
+                    return
+                time.sleep(0.02)
+            except OSError:
+                self.broken = True
+                return
         try:
             data = json.loads(self.decrypt(raw).decode("utf-8"))
             record = {"salt": str(data["salt"]), "hash": str(data["hash"]), "required": data["required"],
@@ -73,6 +82,25 @@ class PinGate:
         if record["level"] > 0:         # resume a lockout, never longer than its own step even if the computer clock moved back
             left = min(max(0.0, record["locked_until"] - self.wall()), lock_seconds(record["level"]))
             self.locked_until = self.clock() + left
+
+    def _sync(self) -> None:
+        """Takes in changes another KinGate program saved, so an older copy in memory cannot undo a PIN change or lockout."""
+        if self.broken:
+            return
+        before = self.record
+        if before is None:
+            self._load()                # another program may have created the PIN since this one started
+            return
+        was_failed, was_locked_until = self.failed, self.locked_until
+        self.record, self.locked_until = None, 0.0
+        self._load()
+        if self.record is None:         # deleted or damaged while running: strict, and do not write it back
+            self.record, self.broken, self.locked_until = before, True, was_locked_until
+            return
+        # 'required' on disk also covers attempts under way, so only a change made by someone else counts as a new failure
+        self.failed = was_failed or (self.record["required"] and not before["required"])
+        if (self.record["level"], self.record["locked_until"]) == (before["level"], before["locked_until"]):
+            self.locked_until = was_locked_until   # unchanged: keep the timer that a computer clock change cannot shorten
 
     def _save(self) -> bool:
         """Writes the record atomically, and marks the gate broken (strict) if it cannot."""
@@ -110,6 +138,7 @@ class PinGate:
 
     def begin(self, token) -> bool:
         """Saves that an attempt is now showing its first turn, using up any PIN grant; returns False (do not show it) if that cannot be saved."""
+        self._sync()
         if self.status() != "ok":
             return False
         self.granted_until = None
@@ -118,6 +147,7 @@ class PinGate:
 
     def succeed(self, token, authorized: bool) -> bool:
         """Records a passed attempt, clearing 'PIN required' only if the PIN authorized it; returns False if that cannot be saved."""
+        self._sync()
         self.active.discard(token)
         if authorized:
             self.failed = False
@@ -125,6 +155,7 @@ class PinGate:
 
     def fail(self, token) -> None:
         """Records a failed attempt, so the PIN is needed before the next one."""
+        self._sync()
         self.active.discard(token)
         self.failed, self.granted_until = True, None
         self._save()
@@ -135,6 +166,7 @@ class PinGate:
 
     def try_pin(self, pin: str) -> str:
         """Checks a typed PIN and returns 'ok', 'wrong', 'locked', 'no_pin' or 'error', counting wrong tries toward the growing lockout."""
+        self._sync()
         if self.broken:
             return "error"
         if self.record is None:
@@ -161,11 +193,14 @@ class PinGate:
         return "wrong"
 
     def set_pin(self, new_pin: str, old_pin: str | None = None) -> str:
-        """Sets the first PIN, or changes it after checking the old one; returns 'ok', 'invalid', 'wrong', 'locked' or 'error'."""
+        """Sets the first PIN, or changes it after checking the old one; returns 'ok', 'invalid', 'wrong', 'locked', 'faces_exist' or 'error'."""
+        self._sync()
         if self.broken:
             return "error"
         if not valid_new_pin(new_pin):
             return "invalid"
+        if self.record is None and self.faces_path.exists():
+            return "faces_exist"
         if self.record is not None:
             result = self.try_pin(old_pin or "")
             self.granted_until = None   # changing the PIN does not itself allow an attempt

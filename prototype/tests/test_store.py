@@ -1,11 +1,11 @@
 """Unit tests for the DPAPI-encrypted template store and delete (PRD F12)."""
-from kidguard.store import delete_all, dpapi_decrypt, dpapi_encrypt, load_templates, save_templates
+from kingate.store import delete_all, dpapi_decrypt, dpapi_encrypt, load_templates, save_templates
 
 
 def test_dpapi_round_trip():
     """Encrypting then decrypting returns the original bytes, and ciphertext differs from plaintext."""
-    enc = dpapi_encrypt(b"hello kidguard")
-    assert enc != b"hello kidguard" and dpapi_decrypt(enc) == b"hello kidguard"
+    enc = dpapi_encrypt(b"hello kingate")
+    assert enc != b"hello kingate" and dpapi_decrypt(enc) == b"hello kingate"
 
 
 def test_save_load_round_trip(tmp_path):

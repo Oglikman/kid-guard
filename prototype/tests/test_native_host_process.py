@@ -1,4 +1,4 @@
-"""End-to-end test: launches native_host.py as a real subprocess and talks to it over binary pipes exactly as the browser does."""
+"""End-to-end test: launches the native host (with a fake camera app) as a real subprocess and talks to it over binary pipes exactly as the browser does."""
 import json
 import os
 import struct
@@ -7,9 +7,10 @@ import sys
 import time
 from pathlib import Path
 
-from kidguard.state import write_state
+from kingate.state import write_state
 
 HOST = Path(__file__).resolve().parent.parent / "native_host.py"
+HELPER = Path(__file__).resolve().parent / "fake_everyday.py"
 
 
 def ask(proc, obj):
@@ -23,8 +24,8 @@ def ask(proc, obj):
 
 def start(state_file):
     """Starts the host process pointed at a temporary state file."""
-    env = dict(os.environ, KIDGUARD_STATE=str(state_file))
-    return subprocess.Popen([sys.executable, str(HOST)], stdin=subprocess.PIPE, stdout=subprocess.PIPE,
+    env = dict(os.environ, KINGATE_STATE=str(state_file))
+    return subprocess.Popen([sys.executable, str(HELPER), "host", str(state_file.parent)], stdin=subprocess.PIPE, stdout=subprocess.PIPE,
                             stderr=subprocess.PIPE, env=env, cwd=str(HOST.parent))
 
 

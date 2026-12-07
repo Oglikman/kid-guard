@@ -3,8 +3,8 @@ from datetime import datetime
 
 import pytest
 
-from kidguard.blocklist import Blocklist
-from kidguard.decision import Policy, decide, decide_for_label, in_curfew, load_policy, save_policy
+from kingate.blocklist import Blocklist
+from kingate.decision import Policy, decide, decide_for_label, in_curfew, load_policy, save_policy
 
 BL = Blocklist({"adult": ["adult.test"], "gambling": ["bet.test"], "drugs": ["drug.test"], "violence": ["gore.test"]})
 NOON = datetime(2026, 11, 2, 12, 0)

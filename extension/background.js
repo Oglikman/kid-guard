@@ -1,7 +1,7 @@
-// KidGuard service worker: asks the companion app (native messaging) about every top-level navigation and redirects blocked ones.
+// KinGate service worker: asks the companion app (native messaging) about every top-level navigation and redirects blocked ones.
 import { shouldCheck, failClosedDecision, blockedPageUrl, needsRecheck, badgeFor } from "./logic.js";
 
-const HOST = "com.kidguard.host";
+const HOST = "com.kingate.host";
 const REQUEST_TIMEOUT_MS = 1500;
 const POLL_MS = 2000;
 
@@ -111,7 +111,8 @@ function updateBadge(profile) {
 async function poll() {
   let profile = "strict"; // offline counts as strict (fail-safe)
   try {
-    const status = await request({ type: "status" });
+    const incognito = await chrome.extension.isAllowedIncognitoAccess();   // setup checks this (PRD F20)
+    const status = await request({ type: "status", incognito });
     if (status && status.type === "status") {
       lastStatus = status;
       profile = status.profile;
@@ -142,7 +143,7 @@ chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
   return false;
 });
 
-chrome.alarms.create("kidguard-keepalive", { periodInMinutes: 0.5 });
+chrome.alarms.create("kingate-keepalive", { periodInMinutes: 0.5 });
 chrome.alarms.onAlarm.addListener(() => poll());
 chrome.runtime.onStartup.addListener(() => poll());
 chrome.runtime.onInstalled.addListener(() => poll());

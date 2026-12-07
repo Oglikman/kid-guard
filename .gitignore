@@ -4,6 +4,8 @@ templates.bin
 security.bin
 security.bin.tmp
 # runtime state and logs
+browser_seen.json
+browser_seen.json.tmp
 state.json
 state.json.tmp
 host.log
@@ -15,3 +17,10 @@ node_modules/
 *.onnx
 # machine-specific native-messaging install files (regenerate with install_host.py)
 prototype/native_host_files/
+
+# installer build output
+/build/
+/dist/
+
+# everyday-running lock and connection records (PRD F19)
+prototype/run/

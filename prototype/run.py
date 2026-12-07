@@ -7,15 +7,16 @@ import time
 
 import cv2
 
-from kidguard import config
-from kidguard.camera import draw_camera_indicator, open_camera
-from kidguard.challenge import ChallengeBank, LockedChallenge, prompt_text, yaw_ratio
-from kidguard.engine import FaceEngine, best_match
-from kidguard.liveness import LivenessModel, SmootherBank
-from kidguard.pin import PinEntry, PinGate
-from kidguard.policy import StableLabel, classify, profile_for
-from kidguard.state import write_state
-from kidguard.store import load_templates
+from kingate import config
+from kingate.camera import draw_camera_indicator, open_camera
+from kingate.challenge import ChallengeBank, LockedChallenge, prompt_text, yaw_ratio
+from kingate.engine import FaceEngine, best_match
+from kingate.lifecycle import Connections, InstanceLock, StopRule
+from kingate.liveness import LivenessModel, SmootherBank
+from kingate.pin import PinEntry, PinGate
+from kingate.policy import StableLabel, classify, profile_for
+from kingate.state import write_state
+from kingate.store import load_templates
 
 
 def label_frame(engine: FaceEngine, frame, templates: dict, threshold: float, liveness=None, bank=None, challenge=None, now=None):
@@ -49,8 +50,14 @@ def label_frame(engine: FaceEngine, frame, templates: dict, threshold: float, li
     return classify([r[1] for r in results]), results
 
 
-def main() -> int:
-    """Runs the live classification loop, in a window by default or for a fixed frame count with --headless."""
+def header_text(label: str, profile: str, results: list) -> str:
+    """Returns the camera window's top line, naming the recognised adult(s) when the label is adult."""
+    who = ", ".join(name for name, role, _, _ in results if role == "adult" and name) if label == "adult" else ""
+    return f"{who + ' (ADULT)' if who else label.upper()} -> {profile.upper()} profile"
+
+
+def main(argv: list | None = None, lifecycle_dir=None) -> int:
+    """Reads the options, takes the one-copy lock and runs the camera loop; with --everyday it also stops when no browser is connected (PRD F19)."""
     ap = argparse.ArgumentParser(description="Live who-is-at-the-screen demo")
     ap.add_argument("--threshold", type=float, default=None, help="override the saved/default match threshold")
     ap.add_argument("--headless", type=int, default=0, help="run N frames without a window and print a summary")
@@ -58,7 +65,34 @@ def main() -> int:
     ap.add_argument("--live-threshold", type=float, default=None, help="override the saved/default liveness threshold")
     ap.add_argument("--no-liveness", action="store_true", help="DEVELOPMENT ONLY: skip the anti-spoofing check (a photo of an adult can then unlock)")
     ap.add_argument("--no-challenge", action="store_true", help="DEVELOPMENT ONLY: skip the head-turn challenge (F14)")
-    args = ap.parse_args()
+    ap.add_argument("--everyday", action="store_true", help="used by the browser host: stop when no browser connection is left")
+    args = ap.parse_args(argv)
+    lifecycle_dir = lifecycle_dir or config.LIFECYCLE_DIR
+    lock = InstanceLock(lifecycle_dir / "app.lock")
+    stop_rule = StopRule(Connections(lifecycle_dir), time.monotonic) if args.everyday else None
+    if not acquire_lock(lock, stop_rule):
+        print("Another copy of the camera app is already running (it starts with the browser). Close the browser or that copy first.")
+        return 3   # no state is written: the running copy owns it
+    try:
+        return camera_loop(args, stop_rule)
+    finally:
+        lock.release()
+
+
+def acquire_lock(lock: InstanceLock, stop_rule: StopRule | None, wait_s: float = config.APP_LOCK_WAIT_S) -> bool:
+    """Takes the lock; an everyday start keeps trying for a while, so that a copy which is just shutting down does not leave no app running."""
+    deadline = time.monotonic() + (wait_s if stop_rule is not None else 0)
+    while not lock.acquire():
+        if time.monotonic() >= deadline or stop_rule.should_stop():
+            return False
+        time.sleep(0.2)
+    return True
+
+
+def camera_loop(args, stop_rule: StopRule | None) -> int:
+    """Runs the live classification loop, in a window by default or for a fixed frame count with --headless."""
+    if stop_rule is not None and stop_rule.should_stop():
+        return 0   # the browser is already gone: do not turn the camera on
     headless = bool(args.headless or args.seconds)
     threshold = args.threshold if args.threshold is not None else config.load_threshold()
 
@@ -102,8 +136,13 @@ def main() -> int:
 
     counts, n, t0 = {}, 0, time.time()
     last_written, last_label = 0.0, None
+    next_stop_check = 0.0
     try:
         while True:
+            if stop_rule is not None and time.monotonic() >= next_stop_check:
+                if stop_rule.should_stop():
+                    break
+                next_stop_check = time.monotonic() + config.APP_STOP_CHECK_S
             ok, frame = cap.read()
             results = []
             if ok:
@@ -125,7 +164,7 @@ def main() -> int:
             profile = profile_for(label)
             color = (0, 200, 0) if profile == "normal" else (0, 0, 255)
             draw_camera_indicator(frame)
-            cv2.putText(frame, f"{label.upper()} -> {profile.upper()} profile", (10, 56), cv2.FONT_HERSHEY_SIMPLEX, 0.7, color, 2)
+            cv2.putText(frame, header_text(label, profile, results), (10, 56), cv2.FONT_HERSHEY_SIMPLEX, 0.7, color, 2)
             for i, (name, role, score, live) in enumerate(results):
                 text = f"{name or 'unknown'}  {score:.2f}" + ("" if live is None else f"  live {live:.2f}")
                 if name is not None and role is None:
@@ -137,7 +176,7 @@ def main() -> int:
             waiting = challenge is not None and any(p["state"] in ("pin", "locked", "no_pin", "error") for p in challenge.prompts().values())
             if pin_entry is not None and waiting:
                 cv2.putText(frame, pin_entry.text(), (10, frame.shape[0] - 20), cv2.FONT_HERSHEY_SIMPLEX, 0.6, (0, 165, 255), 2)
-            cv2.imshow("KidGuard", frame)
+            cv2.imshow("KinGate", frame)
             code = cv2.waitKey(1) & 0xFF
             if code == ord("q"):
                 break

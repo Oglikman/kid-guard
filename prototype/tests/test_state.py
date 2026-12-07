@@ -1,5 +1,5 @@
 """Unit tests for the shared state file and its fail-safe reading rules."""
-from kidguard.state import read_state, write_state
+from kingate.state import read_state, write_state
 
 
 def test_round_trip_fresh(tmp_path):

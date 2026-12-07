@@ -60,7 +60,7 @@ def main() -> int:
             cv2.putText(frame, f"{label.upper()}  ->  {profile.upper()} profile", (10, 55), cv2.FONT_HERSHEY_SIMPLEX, 0.7, color, 2)
             for i, (name, _role, score) in enumerate(results):
                 cv2.putText(frame, f"{name or 'unknown'} {score:.2f}", (10, 85 + 22 * i), cv2.FONT_HERSHEY_SIMPLEX, 0.5, (255, 255, 0), 1)
-            cv2.imshow("KidGuard", frame)
+            cv2.imshow("KinGate", frame)
             if cv2.waitKey(1) & 0xFF == ord("q"):
                 break
     finally:

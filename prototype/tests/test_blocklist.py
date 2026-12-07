@@ -1,5 +1,5 @@
 """Unit tests for URL parsing, domain matching and blocklist loading."""
-from kidguard.blocklist import Blocklist, host_in, load_blocklist, parse_list_line, parse_url
+from kingate.blocklist import Blocklist, host_in, load_blocklist, parse_list_line, parse_url
 
 
 def test_parse_full_url():

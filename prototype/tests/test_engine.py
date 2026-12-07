@@ -1,7 +1,7 @@
 """Unit tests for embedding comparison and matching (no camera needed)."""
 import numpy as np
 
-from kidguard.engine import best_match, cosine_similarity, top_match
+from kingate.engine import best_match, cosine_similarity, top_match
 
 
 def vec(*vals):

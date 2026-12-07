@@ -1,11 +1,11 @@
 """Tests for how run.label_frame combines identity, liveness and the head-turn challenge (PRD F13, F14), using stand-ins for camera and models."""
 import numpy as np
 
-from kidguard.challenge import ChallengeBank
-from kidguard.liveness import SmootherBank
+from kingate.challenge import ChallengeBank
+from kingate.liveness import SmootherBank
 from run import label_frame
 
-TEMPLATES = {"Oran": {"role": "adult", "embeddings": [[1.0, 0.0]]}, "Sam": {"role": "child", "embeddings": [[0.0, 1.0]]}}
+TEMPLATES = {"Parent": {"role": "adult", "embeddings": [[1.0, 0.0]]}, "Sam": {"role": "child", "embeddings": [[0.0, 1.0]]}}
 
 
 def face_row(yaw: float) -> np.ndarray:

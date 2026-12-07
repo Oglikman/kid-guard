@@ -32,7 +32,7 @@ def dpapi_encrypt(data: bytes) -> bytes:
     """Encrypts bytes so only the current Windows user can decrypt them."""
     blob_in, _keep = _to_blob(data)
     blob_out = _Blob()
-    if not ctypes.windll.crypt32.CryptProtectData(ctypes.byref(blob_in), "KidGuard", None, None, None, 0, ctypes.byref(blob_out)):
+    if not ctypes.windll.crypt32.CryptProtectData(ctypes.byref(blob_in), "KinGate", None, None, None, 0, ctypes.byref(blob_out)):
         raise OSError("CryptProtectData failed")
     return _from_blob(blob_out)
 

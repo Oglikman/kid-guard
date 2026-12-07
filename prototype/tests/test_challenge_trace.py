@@ -2,7 +2,7 @@
 import numpy as np
 
 import evaluate
-from kidguard import config
+from kingate import config
 
 
 YAWS = [0.0, None, 0.4, 0.4, 0.4] + [0.0, 0.4, 0.4, 0.4] * 2      # three left turns, with one frame missing a face
@@ -35,7 +35,7 @@ def test_attempt_record_keeps_every_frame(monkeypatch):
     """The record holds time, yaw (None when no face) and phase for each frame, plus the neutral-frame rule it was measured under."""
     monkeypatch.setattr(evaluate.cv2, "imshow", lambda *a: None)
     monkeypatch.setattr(evaluate.cv2, "waitKey", lambda *a: -1)
-    monkeypatch.setattr(evaluate, "HeadTurnChallenge", lambda: __import__("kidguard.challenge").challenge.HeadTurnChallenge(lambda: "left"))
+    monkeypatch.setattr(evaluate, "HeadTurnChallenge", lambda: __import__("kingate.challenge").challenge.HeadTurnChallenge(lambda: "left"))
     rec = evaluate.run_one_challenge_attempt(FakeEngine(YAWS), FakeCamera(), {}, None, 0.0, "1/1")
     assert rec["passed"] is True
     assert [row[1] for row in rec["trace"]] == YAWS

@@ -4,7 +4,7 @@ import sys
 import urllib.request
 from pathlib import Path
 
-from kidguard.config import MODELS_DIR
+from kingate.config import MODELS_DIR
 
 BASE = "https://github.com/opencv/opencv_zoo/raw/main/models"
 MODELS = {
@@ -43,7 +43,13 @@ def fetch(name: str, url: str, expected: str | None) -> bool:
     dest = MODELS_DIR / name
     if not dest.exists():
         print(f"Downloading {name} ...")
-        urllib.request.urlretrieve(url, dest)
+        part = dest.with_name(name + ".part")   # a broken or wrong download must never be left under the real name
+        urllib.request.urlretrieve(url, part)
+        if expected is not None and sha256_of(part) != expected:
+            part.unlink()
+            print(f"{name}: hash MISMATCH, download discarded")
+            return False
+        part.replace(dest)
     digest = sha256_of(dest)
     if expected is None:
         print(f"{name}: {dest.stat().st_size} bytes, UNPINNED sha256={digest}")
@@ -55,7 +61,7 @@ def fetch(name: str, url: str, expected: str | None) -> bool:
 
 def main() -> int:
     """Fetches and verifies all required models and returns a process exit code."""
-    MODELS_DIR.mkdir(exist_ok=True)
+    MODELS_DIR.mkdir(parents=True, exist_ok=True)
     return 0 if all([fetch(n, u, h) for n, (u, h) in MODELS.items()]) else 1
 
 

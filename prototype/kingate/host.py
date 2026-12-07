@@ -8,7 +8,7 @@ from datetime import datetime
 from pathlib import Path
 from typing import Callable
 
-from . import config
+from . import browser_link, config
 from .blocklist import Blocklist, load_blocklist
 from .decision import Policy, decide_for_label, load_policy
 from .policy import profile_for
@@ -29,6 +29,7 @@ class HostContext:
     now_fn: Callable[[], datetime] = datetime.now
     state_time_fn: Callable[[], float] | None = None
     log_path: Path | None = None   # if set, one line per request is appended here (never contains URLs)
+    seen_path: Path | None = None  # if set, the extension's connection is recorded here for the setup check
 
 
 def read_message(stream):
@@ -77,6 +78,8 @@ def handle(msg: dict, ctx: HostContext) -> dict:
             ctx.blocklist = load_blocklist(ctx.blocklist_dir)
             return {"type": "ok", "id": mid, "domains": ctx.blocklist.size()}
         if kind == "status":
+            if ctx.seen_path is not None and "incognito" in msg:
+                browser_link.record(ctx.seen_path, incognito=msg["incognito"] is True)
             r = _reading(ctx)
             return {"type": "status", "id": mid, "label": r.label, "profile": profile_for(r.label),
                     "state": r.reason, "age": r.age, "version": PROTOCOL_VERSION}
